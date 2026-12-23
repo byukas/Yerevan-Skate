@@ -1,0 +1,54 @@
+YEREVAN / AFTER DARK 2.8 · Yerevan, 12 districts
+Map data © OpenStreetMap contributors, available under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+Source: Geofabrik Armenia, snapshot 2026-12-11T21:21:20Z.
+https://download.geofabrik.de/asia/armenia.html
+https://opendatacommons.org/licenses/odbl/1-0/
+Additional city databases for download and reuse under ODbL 1.0, relative to this file:
+- city/index.json — city boundary (https://www.openstreetmap.org/relation/364087),
+  12 districts from subarea relations (admin_level=5), tile list and seam corrections.
+- city/{i}_{j}.json.gz for each [i,j] pair in index.tiles — 440 projected 800 m
+  sections of roads, building footprints, roadside scenery and traffic paths.
+- city/overview.json.gz — zoomed-out street network.
+- city/places.json.gz and city/frontages.json.gz — additional 3,678 places and
+  3,036 venue names linked to 2,021 buildings. Same Geofabrik data as the core,
+  processed locally with pyosmium, not a live or server-side API.
+The scenery layer includes a 120 m visual buffer beyond the play boundary.
+Routes, elevation, buildings, interiors and displayed signage are approximations.
+City elevation extension: 16 Terrarium tiles, zoom 12, x=2552–2555, y=1546–1549.
+Terrain attribution and licences below.
+
+The retained 2.7 core databases are supplied locally adjacent to this file:
+- kentron.json — road geometry, buildings, map objects.
+- places.json.gz — compressed, schema-described database of 3,137 named places.
+- frontages.json.gz — OSM building / exterior bay / venue ID joins;
+  2,757 places on 1,219 buildings. 380 additional map-only entries.
+All three databases are available for download and reuse under ODbL 1.0.
+POIs: Overpass API 0.7.62.11 (local osm3s_query, Geofabrik Armenia database
+2026-12-11T21:21:20Z); coordinates clipped, projected and rounded, representative
+points for polygons with holes, selected category and multilingual name tags,
+nearby duplicates filtered, unambiguous building/address-point joins marked
+separately from direct venue address tags. No public API requests from the game.
+The map is an offline snapshot, not a verification of current business status.
+For the metric base map:
+Changes: projected 2.4 x 5.2 km clipping, selected tags, metric projection, estimated road widths,
+simplified footprints/heights, offsets and concatenation of OSM ways for traffic,
+OSM-marked crossing nodes / crossing ways, directed lane offsets,
+trimmed divider and curb strokes, and generated street-furniture positions. No online raster tile service is used.
+The OSM snapshot supplies venue names and their building associations. Shop
+position along the exterior, doors, sign artwork, interiors, furniture, vehicles,
+people and skating props are stylised. Not a verified directory or navigation aid.
+
+Elevations (dem): Mapzen Terrain Tiles / Tilezen, hosted on AWS Open Data.
+https://registry.opendata.aws/terrain-tiles/
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Europe terrain data produced using Copernicus data and information funded by
+the European Union, EU-DEM layers.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Source Terrarium tiles: 12/2554/1547 and 12/2554/1548; resampled and smoothed.
+In-game vertical scale: 0.52. The surface is not suitable for surveying or routing.
+
+Three.js is available under the MIT license; see THREE-LICENSE.txt.
+Shop interiors are generated illustrations, not images of the actual businesses.
+The station entrance and tower are an artistic interpretation of OSM r17797379.
+The rest of the game uses the original After Dark procedural art and audio.

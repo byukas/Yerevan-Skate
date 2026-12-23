@@ -1,0 +1,24 @@
+{
+  "name": "yerevan-after-dark",
+  "private": true,
+  "type": "module",
+  "version": "2.11.0",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "format": "prettier --single-quote --no-semi --trailing-comma all --print-width 110 --write src/**/*.ts src/main.ts src/ui/hud.css index.html tests/*.test.ts"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "~5.9.3",
+    "tsx": "4.20.6",
+    "vite": "^7.3.0",
+    "prettier": "3.6.2"
+  }
+}

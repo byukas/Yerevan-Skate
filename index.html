@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="theme-color" content="#080c18" />
+    <meta
+      name="description"
+      content="After Dark — улицы Еревана днём и ночью. Свободное катание на скейте, пять заданий и карта всего Еревана и быстрый перенос."
+    />
+    <title>Yerevan / After Dark · 2.11.0</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080c18'/%3E%3Cpath fill='%23d6ff53' d='M3 27L15 4H28L24 27H17L20 10L11 27Z'/%3E%3C/svg%3E"
+    />
+    <style>
+      body {
+        margin: 0;
+        color: #fff;
+        background: radial-gradient(ellipse at 70% 65%, #45244b, #10182e 60%, #080c18);
+        font-family: Arial, sans-serif;
+      }
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Трёхмерный Ереван"></canvas>
+    <div class="film"></div>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <symbol id="sunGlyph" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.6" />
+        <path
+          d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+        />
+      </symbol>
+      <symbol id="moonGlyph" viewBox="0 0 24 24">
+        <path d="M20.8 15.6A9.1 9.1 0 0 1 8.4 3.2 9.2 9.2 0 1 0 20.8 15.6Z" />
+      </symbol>
+      <symbol id="carGlyph" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5m-16 0h16l1 3v5H3v-5l1-3Zm1 8v2m14-2v2M6 14h2m8 0h2"/></symbol>
+      <symbol id="occupiedCarGlyph" viewBox="0 0 24 24"><path d="m2 12 2-5h8l2 5m-12 0h12l1 3v4H1v-4l1-3Zm1 7v2m10-2v2m3-11h7m-3-3 3 3-3 3"/><circle cx="17.5" cy="5" r="1.5"/></symbol>
+      <symbol id="leaveCarGlyph" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h12m-4-4 4 4-4 4"/></symbol>
+      <symbol id="atlasGlyph" viewBox="0 0 24 24">
+        <path d="M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16" />
+      </symbol>
+      <symbol id="pinGlyph" viewBox="0 0 24 24">
+        <path d="M19.4 10c0 5.4-7.4 12-7.4 12S4.6 15.4 4.6 10A7.4 7.4 0 1 1 19.4 10Z" />
+        <circle cx="12" cy="10" r="2.6" />
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M11 4 5 9H2v6h3l6 5V4ZM15 9q3 3 0 6M18 5q7 7 0 14" />
+      </symbol>
+      <symbol id="nosound" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5V4ZM16 9l6 6m0-6-6 6" /></symbol>
+      <symbol id="display" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="14" rx="2" />
+        <path d="M8 21h8M7 14v-2m5 2V9m5 5V7" />
+      </symbol>
+      <symbol id="snapGlyph" viewBox="0 0 24 24">
+        <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14" /></symbol>
+      <symbol id="helpGlyph" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9q1-4 5-2 3 2 0 4l-2 2M12 16v.3" />
+      </symbol>
+      <symbol id="mission" viewBox="0 0 24 24">
+        <path d="M5 21V3m0 1C10 0 14 9 20 4v10c-6 5-10-4-15 0" />
+      </symbol>
+      <symbol id="fullscreenEnter" viewBox="0 0 24 24">
+        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+      </symbol>
+      <symbol id="fullscreenExit" viewBox="0 0 24 24">
+        <path d="M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5" />
+      </symbol>
+    </svg>
+    <nav id="tools">
+      <button
+        id="mouseDrive"
+        hidden
+        aria-pressed="false"
+        title="Дополнительно: включить управление мышью без удержания. Esc освобождает курсор."
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5.5" y="2" width="13" height="20" rx="6.5" />
+          <path d="M12 6.3v3.5" />
+        </svg>
+        <span id="mouseMode">Захват мыши</span>
+      </button>
+      <div id="sunlight" role="group" aria-label="Время суток" title="День / ночь · T">
+        <button id="night" class="period" aria-label="Ночь" aria-pressed="true">
+          <svg><use href="#moonGlyph" /></svg><span>Ночь</span>
+        </button>
+        <button id="day" class="period" aria-label="День" aria-pressed="false">
+          <svg><use href="#sunGlyph" /></svg><span>День</span>
+        </button>
+      </div>
+      <button id="cityMap" aria-label="Карта мест" title="Карта мест · B" aria-haspopup="dialog">
+        <svg><use href="#atlasGlyph" /></svg><span>Карта</span>
+      </button>
+      <button id="quality" title="Графика · L">
+        <svg><use href="#display" /></svg><span>Авто</span>
+      </button>
+      <button id="sound" aria-label="Звук" title="Звук · V">
+        <svg><use href="#speaker" /></svg>
+      </button>
+      <button
+        id="fullscreen"
+        hidden
+        type="button"
+        title="На весь экран"
+        aria-label="На весь экран"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fullscreenEnter" /></svg>
+      </button>
+      <button id="retry" hidden title="Вернуть на старт" aria-label="Вернуть на старт">
+        <svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-.4 8M4 3v6h6" /></svg>
+      </button>
+      <button id="photo" aria-label="Сохранить кадр без интерфейса" title="Сохранить PNG без интерфейса · N">
+        <svg><use href="#snapGlyph" /></svg>
+      </button>
+      <button id="keys" aria-label="Управление" title="Управление · H">
+        <svg><use href="#helpGlyph" /></svg>
+      </button>
+      <button id="menu" hidden title="Пауза и задания · M" aria-label="Пауза и задания">
+        <svg><use href="#pause" /></svg>
+      </button>
+    </nav>
+    <div id="fullscreenNotice" role="status" aria-live="polite" hidden></div>
+    <section id="title">
+      <div class="mast">
+        <div class="city"><i></i> YEREVAN <b>/</b> <span id="cityClock">00:24</span></div>
+        <h1>
+          <svg viewBox="0 0 480 224" role="img" aria-label="After Dark" fill-rule="evenodd">
+            <g transform="translate(42 3) skewX(-10)" fill="#f3f4f3">
+              <path d="M0 101 24 1H79L88 101H55L54 84H34L31 101ZM38 63H53L51 21H48Z" />
+              <path d="M94 101V1H173V24H128V44H166V65H128V101Z" />
+              <path d="M177 1H257V26H234V101H201V26H177Z" />
+              <path d="M264 1H338V24H297V39H333V61H297V78H339V101H264Z" />
+              <path
+                d="M345 101V1H403Q430 1 430 25V40Q430 53 416 57L434 101H399L386 65H378V101ZM378 23V45H390Q398 45 398 37V30Q398 23 390 23Z"
+              />
+            </g>
+            <g transform="translate(23 111) skewX(-10)" fill="#d3fc52">
+              <path d="M0 107V0H62Q99 0 99 30V75Q99 107 62 107ZM37 24V83H52Q62 83 62 72V34Q62 24 52 24Z" />
+              <path d="M102 107 131 0H190L206 107H168L166 87H144L140 107ZM149 65H164L161 23H159Z" />
+              <path
+                d="M212 107V0H276Q307 0 307 23V42Q307 56 291 61L312 107H272L257 68H249V107ZM249 22V47H260Q270 47 270 37V30Q270 22 260 22Z"
+              />
+              <path d="M318 107V0H355V40L380 0H422L385 50 408 107H368L351 67V107Z" />
+            </g>
+          </svg>
+        </h1>
+        <div class="kicker">
+          SKATE <span>THE</span> <b id="periodWord">NIGHT</b> <em></em><strong>01</strong>
+        </div>
+        <div class="actions">
+          <button id="drop">
+            <span class="mouse-copy">Drop In</span><span class="touch-copy">Кататься</span>
+            <kbd>Enter</kbd></button
+          ><button id="driveStart" title="Начать за рулём припаркованной машины"><svg aria-hidden="true"><use href="#carGlyph"/></svg>За руль</button><button id="pick">
+            <svg><use href="#mission" /></svg>Задания
+          </button>
+        </div>
+        <div class="south-stops" role="group" aria-label="Свободное катание на юге">
+          <span>ЮГ</span>
+          <button data-south="avenue" title="Старт на проспекте Тиграна Меца">
+            <kbd>6</kbd> Тиграна Меца
+          </button>
+          <i></i>
+          <button data-south="square" title="Старт на площади у вокзала"><kbd>7</kbd> Вокзал</button>
+        </div>
+        <div id="progress">Готовим квартал…</div>
+      </div>
+      <div class="nightline">
+        <b></b> KENTRON <span>•</span> <strong id="sessionLabel">NIGHT SESSION</strong>
+      </div>
+    </section>
+    <section id="game" hidden>
+      <div class="glass objective">
+        <header><span id="chapter">СВОБОДНОЕ КАТАНИЕ</span><time id="time"></time></header>
+        <div id="goal"></div>
+        <small id="hint"></small>
+      </div>
+      <div class="scoring">
+        <div id="score">0</div>
+        <strong id="combo"></strong>
+        <div id="trick"></div>
+      </div>
+      <div class="feedback">
+        <div id="balance" hidden>
+          <small>БАЛАНС • A / D</small>
+          <div><i></i></div>
+        </div>
+        <div id="alert" role="status"></div>
+        <div id="charge"><i></i></div>
+      </div>
+      <div class="pace">
+        <span id="gear" aria-label="Передача"></span> <b id="speed">0</b> км/ч
+        <div id="condition" hidden role="meter" aria-label="Состояние автомобиля" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#carGlyph" /></svg>
+          <span id="carPercent">100%</span>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="map">
+        <button id="expandMap" aria-label="Открыть карту мест" title="Карта мест · B" aria-haspopup="dialog">
+          <canvas id="map" width="404" height="404"></canvas>
+          <span
+            ><svg><use href="#atlasGlyph" /></svg> B</span
+          >
+        </button>
+        <button id="pinTarget" hidden title="Открыть метку на карте"></button>
+        <div class="street-tag" role="status" aria-atomic="true">
+          <svg><use href="#pinGlyph" /></svg>
+          <div><span id="street"></span><small id="area"></small></div>
+        </div>
+      </div>
+      <div id="touch" hidden>
+        <div id="stick" role="group" aria-label="Джойстик: направление и скорость">
+          <span class="stick-mark" aria-hidden="true"></span>
+          <span id="stickThumb" aria-hidden="true"></span>
+        </div>
+        <div id="touchActions" class="touch-actions" role="group" aria-label="Ускорение, прыжок и трюки">
+          <div class="touch-secondary">
+            <button data-pad="brake" aria-label="Тормоз">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2" />
+              </svg>
+            </button>
+            <button data-pad="flip" aria-label="Кикфлип в воздухе">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 1 3 6m-3-6V7m0 5h5m0 2 6-4" />
+              </svg>
+            </button>
+            <button id="carTouch" type="button" aria-label="Сесть в машину"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#carGlyph"/></svg></button>
+            <button data-pad="shove" aria-label="Шовит в воздухе">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 14a8 8 0 1 0 3-8m-3 8v5m0-5h5m1-2h4" />
+              </svg>
+            </button>
+          </div>
+          <div class="touch-primary">
+            <button data-pad="boost" aria-label="Удерживай для разгона">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 12h6l-1 8 9-12h-6z" /></svg>
+            </button>
+            <button data-pad="ollie" aria-label="Зажми и отпусти для прыжка">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M5 20h14" /></svg>
+            </button>
+          </div>
+          <div class="pedals">
+            <button type="button" data-pad="reverse" aria-label="Тормоз, удерживай для заднего хода" title="Тормоз / задний ход">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v8a6 6 0 0 1-12 0V5Zm3 3v4m3-4v4m3-4v4"/></svg>
+            </button>
+            <button type="button" data-pad="gas" aria-label="Газ" title="Газ">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 4 5-1 3 15-6 3-4-14 2-3Zm2 3 2 9"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button id="carKey" hidden><kbd>E</kbd><span>Сесть в машину</span></button>
+      <button id="action" hidden>Enter</button>
+    </section>
+    <div id="result" class="panel" hidden></div>
+    <aside id="overlay" hidden>
+      <section class="panel">
+        <button id="close" class="close" aria-label="Закрыть">×</button>
+        <div class="supertitle">AFTER DARK <i>/</i> <span id="menuClock">00:24</span></div>
+        <section id="mobileSettings" aria-label="Настройки игры">
+          <h3>Настройки</h3>
+          <div class="mobile-settings-grid">
+            <button type="button" data-mobile-tool="day" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#sunGlyph" /></svg>День
+            </button>
+            <button type="button" data-mobile-tool="night" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#moonGlyph" /></svg>Ночь
+            </button>
+            <button type="button" data-mobile-tool="quality">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#display" /></svg><span>Графика</span>
+            </button>
+            <button type="button" data-mobile-tool="sound" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#speaker" /></svg>Звук
+            </button>
+            <button type="button" data-mobile-tool="retry">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-.4 8M4 3v6h6" /></svg>На
+              старт
+            </button>
+            <button type="button" data-mobile-tool="keys">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#helpGlyph" /></svg>Управление
+            </button>
+          </div>
+        </section>
+        <div id="list">
+          <h2>Задания</h2>
+          <div id="wealth"></div>
+          <div id="quests"></div>
+          <div class="south-stops" role="group" aria-label="Свободное катание на юге">
+            <span>ЮГ</span>
+            <button data-south="avenue" title="Старт на проспекте Тиграна Меца">
+              <kbd>6</kbd> Тиграна Меца
+            </button>
+            <i></i>
+            <button data-south="square" title="Старт на площади у вокзала"><kbd>7</kbd> Вокзал</button>
+          </div>
+          <div class="row">
+            <button id="free">Свободное катание</button><button id="help2">Управление</button>
+          </div>
+        </div>
+        <div id="help" hidden>
+          <h2>Управление</h2>
+          <dl>
+            <dt>Машина · E / У</dt>
+            <dd>В свободном катании подойди к припаркованной машине и нажми E. Если машина с водителем остановилась, подойди к ней и дождись подсказки «Забрать машину у водителя». У Каскада одна такая машина ждёт у обочины, примерно в 24 м вперёд от старта. W — газ, A/D — руль, S — тормоз, затем задний ход. Пробел — ручной тормоз. Остановись и нажми E, чтобы выйти. На телефоне нажми значок машины: слева руль, справа педали. Сильные удары повреждают машину; при поломке выйди и возьми другую или нажми R для перезапуска. Скейт-задания проходят на доске.</dd>
+            <dt>ЛКМ + WASD</dt>
+            <dd>
+              Зажми левую кнопку над игровой сценой. Мышь меняет направление и наклон камеры, W ведёт по
+              взгляду. Отпусти кнопку, чтобы вернуть курсор.
+            </dd>
+            <dt>Захват мыши</dt>
+            <dd>Кнопка справа вверху включает прежний режим без удержания. Esc возвращает курсор.</dd>
+            <dt>Телефон</dt>
+            <dd>
+              Слева джойстик. Справа молния ускоряет, квадрат тормозит. Зажми и отпусти кнопку со стрелкой
+              вверх для олли. Две круговые стрелки делают трюки в воздухе. Свайп по сцене вращает камеру.
+            </dd>
+            <dt>ПКМ</dt>
+            <dd>Удерживай и веди мышь, чтобы осмотреться без поворота скейтера.</dd>
+            <dt>Весь экран</dt>
+            <dd>
+              Нажми значок с четырьмя углами наверху. Он же возвращает обычный размер. Если браузер не
+              позволяет, интерфейс подстроится и в окне.
+            </dd>
+            <dt>W / ↑</dt>
+            <dd>Разгон</dd>
+            <dt>A D / ← →</dt>
+            <dd>Повороты</dd>
+            <dt>S / ↓</dt>
+            <dd>Тормоз и дрифт</dd>
+            <dt>Shift</dt>
+            <dd>Ускорение</dd>
+            <dt>Пробел</dt>
+            <dd>Зажми и отпусти для олли</dd>
+            <dt>J / Q • K / E</dt>
+            <dd>В воздухе: кикфлип • шовит</dd>
+            <dt>Перила</dt>
+            <dd>Прыжок вдоль грани, захват автоматический. A / D держат баланс. Пробел • выход.</dd>
+            <dt>Комбо</dt>
+            <dd>Следующий прыжок за 2,45 с продолжает серию</dd>
+            <dt>M • 1–5 • 0</dt>
+            <dd>Задания • быстрый старт • свобода</dd>
+            <dt>6 • 7</dt>
+            <dd>Юг: проспект Тиграна Меца • площадь перед вокзалом. 0 — в центр.</dd>
+            <dt>Enter • R</dt>
+            <dd>Взаимодействие • вернуть на старт</dd>
+            <dt>B / И</dt>
+            <dd>
+              Ищи вывески прямо на домах. Для адреса нажми на мини-карту или B и введи название. Выбери точку
+              и нажми «Перенестись сюда». Время задания останавливается. Esc — назад.
+            </dd>
+            <dt>C</dt>
+            <dd>Диорама с паузой • тяни мышью, крути колёсико</dd>
+            <dt>T / Е</dt>
+            <dd>День или ночь. Выбор сохранится в этом браузере.</dd>
+            <dt>N</dt>
+            <dd>Сохранить PNG без интерфейса</dd>
+            <dt>L • V • P</dt>
+            <dd>Графика • звук • статистика кадров</dd>
+          </dl>
+          <div class="row"><button id="touchMode" aria-pressed="false">Экранные кнопки</button></div>
+          <button id="back">К заданиям</button>
+        </div>
+        <button id="resume">Продолжить</button>
+      </section>
+    </aside>
+    <dialog id="atlasPanel" aria-labelledby="atlasHeading">
+      <div class="atlas-shell">
+        <div class="atlas-top">
+          <div class="atlas-brand">
+            <svg><use href="#atlasGlyph" /></svg>
+            <h2 id="atlasHeading">Карта мест</h2>
+            <span id="atlasScope">Весь Ереван</span>
+          </div>
+          <select id="atlasDistrict" aria-label="Выбрать район" hidden></select>
+          <button id="atlasClose" title="Закрыть карту" aria-label="Закрыть карту"><kbd>Esc</kbd>×</button>
+        </div>
+        <aside class="atlas-side">
+          <div class="atlas-box">
+            <label class="atlas-search"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input
+                type="search"
+                aria-label="Название или улица"
+                id="atlasQuery"
+                autocomplete="off"
+                maxlength="100"
+                placeholder="Название или улица"
+            /></label>
+            <div id="atlasGroups" role="group" aria-label="Категории"></div>
+            <label class="atlas-only"
+              ><input type="checkbox" id="atlasComplete" /> Только с полным адресом</label
+            >
+          </div>
+          <div id="placeDetails" hidden></div>
+          <div class="atlas-found">
+            <strong id="atlasCount" aria-live="polite">Загрузка…</strong
+            ><button id="atlasReset">Сбросить</button>
+          </div>
+          <div id="atlasList" aria-label="Найденные места"></div>
+        </aside>
+        <section class="atlas-view" aria-label="Расположение на карте">
+          <canvas
+            id="atlasCanvas"
+            tabindex="0"
+            aria-label="Карта Еревана. Стрелки — двигать, плюс и минус — масштаб, Enter — выбрать центр карты."
+          ></canvas>
+          <div class="atlas-location"><i></i><span id="atlasStreet"></span></div>
+          <div class="atlas-actions">
+            <button id="atlasLocate" title="К скейтеру" aria-label="К скейтеру">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="7" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="M2 12h3m14 0h3M12 2v3m0 14v3" />
+              </svg>
+            </button>
+            <button id="atlasFit" title="Показать всю игровую карту" aria-label="Показать всю игровую карту">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                <path d="M9 9h6v6H9z" />
+              </svg>
+            </button>
+            <button id="atlasSouth" title="Показать вокзал" aria-label="Показать вокзал">
+              <svg viewBox="0 0 24 24">
+                <rect x="5" y="3" width="14" height="15" rx="3" />
+                <path d="M5 11H19M9 11V5M9 18l-3 3m9-3 3 3M8 15h1m6 0h1" />
+              </svg>
+            </button>
+            <button id="atlasPlus" title="Приблизить" aria-label="Приблизить">+</button>
+            <button id="atlasMinus" title="Отдалить" aria-label="Отдалить">−</button>
+          </div>
+          <div id="atlasTravelPanel" hidden aria-label="Перенос по карте">
+            <strong id="atlasTravelName"></strong>
+            <p id="atlasTravelStatus" role="status" aria-live="polite"></p>
+            <label id="atlasTravelConfirmGroup" hidden>
+              <input id="atlasTravelConfirm" type="checkbox" />
+              Завершить текущую попытку
+            </label>
+            <div class="atlas-travel-buttons">
+              <button id="atlasTravel" type="button" disabled>Перенестись сюда</button>
+              <button id="atlasTravelCancel" type="button">Отмена</button>
+            </div>
+          </div>
+          <div class="atlas-foot">
+            <span id="atlasScale"></span
+            ><span id="atlasGuide">Тяни карту · Колесо — масштаб · Нажми точку</span>
+          </div>
+        </section>
+        <footer class="atlas-caption">
+          <span><b>II</b> Игра на паузе</span><span id="atlasDate"></span>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >© OpenStreetMap contributors</a
+          >
+          <a href="./NOTICE.txt" target="_blank" rel="noopener">Данные · ODbL</a>
+        </footer>
+      </div>
+    </dialog>
+    <div id="meter" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+    <aside class="map-source">
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+      · <a href="./NOTICE.txt" target="_blank" rel="noopener">DEM / ODbL</a>
+    </aside>
+  </body>
+</html>
